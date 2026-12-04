@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Le serveur FTPS d'o2switch n'envoie pas son certificat intermédiaire.
 # On le récupère, on vérifie qu'il remonte à une autorité reconnue, puis on
-# l'écrit dans un fichier utilisable via NODE_EXTRA_CA_CERTS.
+# l'écrit dans un fichier à ajouter aux autorités de confiance.
 # Usage : ftps-ca-chain.sh <serveur> <fichier-sortie> [autorités-racines]
 set -euo pipefail
 host=$1 out=$2 roots=${3:-/etc/ssl/certs/ca-certificates.crt}
