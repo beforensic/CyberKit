@@ -1,0 +1,39 @@
+# Configuration Apache (o2switch). Équivalent de vercel.json.
+Options -Indexes
+DirectoryIndex index.html
+
+# Fichier d'état laissé par le déploiement FTP : jamais public
+<Files ".ftp-deploy-sync-state.json">
+  Require all denied
+</Files>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Validation des certificats HTTPS : ne jamais rediriger
+  RewriteRule ^\.well-known/ - [L]
+
+  # HTTP -> HTTPS (X-Forwarded-Proto : Apache est derrière un proxy)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://www.cyberkit.be%{REQUEST_URI} [R=301,L]
+
+  # cyberkit.be -> www.cyberkit.be
+  RewriteCond %{HTTP_HOST} ^cyberkit\.be$ [NC]
+  RewriteRule ^ https://www.cyberkit.be%{REQUEST_URI} [R=301,L]
+
+  # SPA : les routes React sont servies par index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule !^assets/ /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://secure.trust-provider.com http://www.trustlogo.com https://*.matomo.cloud; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.anthropic.com https://*.matomo.cloud https://beforensic.be; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'"
+  Header always set Strict-Transport-Security "max-age=63072000"
+  Header set Cache-Control "public, max-age=0, must-revalidate"
+</IfModule>

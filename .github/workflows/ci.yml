@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   quality:
@@ -37,3 +38,57 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  deploy:
+    name: Deploy (o2switch)
+    needs: quality
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-o2switch
+      cancel-in-progress: false
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+    steps:
+      - name: Check configuration
+        run: |
+          test -n "$VITE_SUPABASE_URL" || { echo "::error::Secret VITE_SUPABASE_URL manquant"; exit 1; }
+          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Secret VITE_SUPABASE_ANON_KEY manquant"; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate the FTPS certificate
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          scripts/ftps-ca-chain.sh "$FTP_SERVER" "$RUNNER_TEMP/ftps-ca.pem"
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/ftps-ca.pem" >> "$GITHUB_ENV"
+
+      - name: Upload over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
+          local-dir: ./dist/
+          # Le compte FTP est limité au dossier du site
+          server-dir: ./
