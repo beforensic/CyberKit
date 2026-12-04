@@ -1,4 +1,4 @@
-# Configuration Apache (o2switch). Équivalent de vercel.json.
+# Configuration Apache (o2switch) : redirections et en-têtes de sécurité.
 Options -Indexes
 DirectoryIndex index.html
 

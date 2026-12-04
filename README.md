@@ -2,7 +2,7 @@
 
 Outil **100 % gratuit** de sensibilisation à la cybersécurité pour indépendants et TPE belges : diagnostic, bibliothèque de ressources et infobulles IA sur les mots-clés. Aucun abonnement in-app — l’accompagnement payant (formation, coaching, audit) passe par [beForensic](https://beforensic.be) via la page Contact.
 
-Projet initialement démarré avec **Bolt** (`bolt-vite-react-ts`), puis hébergé sur **Vercel** (équipe Beforensic) avec **Supabase** en backend.
+Projet initialement démarré avec **Bolt** (`bolt-vite-react-ts`), aujourd’hui hébergé chez **o2switch** avec **Supabase** en backend.
 
 ## URLs de production
 
@@ -10,11 +10,15 @@ Projet initialement démarré avec **Bolt** (`bolt-vite-react-ts`), puis héberg
 |-----|--------|
 | [https://www.cyberkit.be](https://www.cyberkit.be) | Site principal (domaine de production) |
 | [https://cyberkit.be](https://cyberkit.be) | Redirige vers `www.cyberkit.be` |
-| [https://cyberkit-ten.vercel.app](https://cyberkit-ten.vercel.app) | URL Vercel par défaut du projet |
 
-> **Note :** `https://cyberkit.vercel.app` n’est pas rattaché à ce projet Vercel (sous-domaine déjà pris par un autre déploiement). Utiliser les URLs ci-dessus.
+## Déploiement
 
-Dashboard déploiement : [vercel.com/beforensics-projects/cyberkit](https://vercel.com/beforensics-projects/cyberkit)
+Chaque push sur `main` lance les tests, puis publie le site chez o2switch par FTPS (`.github/workflows/ci.yml`). Suivi : [GitHub Actions](https://github.com/beforensic/CyberKit/actions).
+
+- **Secrets GitHub requis :** `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- **Redirections et en-têtes de sécurité :** `public/.htaccess`
+- **Domaine et e-mails :** Infomaniak (seuls `cyberkit.be` et `www` pointent vers o2switch)
+- Les fichiers supprimés du projet ne sont pas effacés du serveur : les retirer dans cPanel.
 
 ## Développement local
 
@@ -24,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Variables d’environnement requises (également configurées sur Vercel) :
+Variables d’environnement requises (en production : secrets GitHub) :
 
 ```env
 VITE_SUPABASE_URL=
@@ -45,7 +49,7 @@ VITE_SUPABASE_ANON_KEY=
 
 - **Frontend :** React 18, TypeScript, Vite, Tailwind CSS, React Router
 - **Backend :** Supabase (PostgreSQL, Auth, Storage, Edge Functions)
-- **Hébergement :** Vercel (SPA, rewrites vers `index.html`)
+- **Hébergement :** o2switch (SPA, réécritures vers `index.html`)
 
 ## Admin Supabase (un seul compte)
 

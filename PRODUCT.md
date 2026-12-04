@@ -27,7 +27,7 @@ Outil **100 % gratuit in-app** (pas d’abonnement, pas de paiement dans CyberKi
 
 ## Operating Context
 
-- Site public : [cyberkit.be](https://www.cyberkit.be) (Vercel + Supabase)
+- Site public : [cyberkit.be](https://www.cyberkit.be) (o2switch + Supabase)
 - Parcours : Accueil → Quiz → Résultats (+ analyse IA) → Ressources / Favoris → Contact
 - Persistance locale (navigateur) : score, favoris, intérêts thématiques, ressources consultées
 - Admin CMS (`/admin`) : un compte admin Supabase, hors nav publique

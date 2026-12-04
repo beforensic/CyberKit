@@ -19,8 +19,8 @@ export default function ConfigMissing() {
             En local
           </p>
           <p>Copiez <code>.env.example</code> vers <code>.env</code> et renseignez vos clés Supabase.</p>
-          <p className="font-semibold text-white pt-2">Sur Vercel</p>
-          <p>Vérifiez que les variables sont bien définies pour Production, puis redéployez.</p>
+          <p className="font-semibold text-white pt-2">En production</p>
+          <p>Vérifiez que les variables sont bien définies dans les secrets GitHub, puis relancez le déploiement.</p>
         </div>
       </div>
     </div>
